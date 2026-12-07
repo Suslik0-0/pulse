@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.png">
+    <title>Pulse — Здоровье и Форма</title>
+    <style>
+        :root {
+            --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+            --water: #38bdf8; --sleep: #a855f7; --workout: #22c55e; --kcal: #f97316; --weight: #ec4899;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text); padding: 20px 16px 60px; max-width: 480px; margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+        .date { color: var(--muted); font-size: 13px; margin-top: 2px; }
+        .header-right { display: flex; align-items: center; gap: 8px; }
+        .streak { background: rgba(249, 115, 22, 0.15); color: #fb923c; padding: 8px 12px; border-radius: 20px; font-weight: 700; font-size: 14px; border: 1px solid rgba(249, 115, 22, 0.3); }
+        .btn-gear { background: var(--card); color: var(--text); border: 1px solid #334155; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none; padding: 0; }
+        .tip-card { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 18px; padding: 14px 16px; margin-bottom: 16px; cursor: pointer; }
+        .tip-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--water); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .tip-text { font-size: 14px; line-height: 1.45; color: #e2e8f0; }
+        .card { background: var(--card); border-radius: 20px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .value { font-size: 14px; font-weight: 600; color: var(--muted); }
+        .value span { color: var(--text); font-weight: 800; font-size: 18px; }
+        .progress-bg { background: #0f172a; height: 10px; border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+        .progress-fill { height: 100%; border-radius: 10px; transition: width 0.3s ease; width: 0%; }
+        .controls { display: flex; gap: 8px; }
+        button { flex: 1; border: none; padding: 11px 8px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.1s; }
+        button:active { transform: scale(0.95); }
+        .btn-water { background: rgba(56, 189, 248, 0.18); color: var(--water); }
+        .btn-kcal { background: rgba(249, 115, 22, 0.18); color: var(--kcal); }
+        .btn-weight { background: rgba(236, 72, 153, 0.18); color: var(--weight); }
+        .btn-sleep { background: rgba(168, 85, 247, 0.18); color: var(--sleep); }
+        .btn-work { background: rgba(34, 197, 94, 0.18); color: var(--workout); }
+        .btn-reset { background: rgba(255,255,255,0.06); color: var(--muted); flex: 0.35; }
+        .input-row { display: flex; gap: 8px; margin-top: 10px; }
+        input { flex: 1; background: #0f172a; border: 1px solid #334155; color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 14px; outline: none; width: 100%; }
+        input:focus { border-color: var(--water); }
+        .workout-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+        .ex-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 10px 12px; border-radius: 12px; font-size: 14px; }
+        .ex-left { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
+        .ex-item.checked .ex-name { opacity: 0.5; text-decoration: line-through; }
+        .check-circle { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--workout); display: flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; flex-shrink: 0; }
+        .ex-item.checked .check-circle { background: var(--workout); color: #052e16; font-weight: bold; }
+        .btn-del { background: transparent; color: #64748b; flex: none; padding: 4px 8px; font-size: 16px; }
+        .timer-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .timer-display { font-size: 18px; font-weight: 800; color: var(--workout); min-width: 65px; }
+        .diff-badge { font-size: 12px; padding: 3px 8px; border-radius: 8px; background: rgba(236, 72, 153, 0.15); color: var(--weight); margin-left: 6px; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+        .modal.open { display: flex; }
+        .modal-box { background: var(--card); border-radius: 22px; padding: 20px; width: 100%; max-width: 400px; border: 1px solid #334155; }
+        .modal-title { font-size: 19px; font-weight: 800; margin-bottom: 14px; }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+    <header>
+        <div><h1>Pulse</h1><div class="date" id="currentDate">Сегодня</div></div>
+        <div class="header-right">
+            <div class="streak">🔥 <span id="streakCount">1</span> дн.</div>
+            <button class="btn-gear" onclick="openSettings()">⚙️</button>
+        </div>
+    </header>
+    <div class="tip-card" onclick="nextTip()">
+        <div class="tip-header"><span>💡 Совет дня</span><span>Нажми для нового ↻</span></div>
+        <div class="tip-text" id="tipText">Загрузка совета...</div>
+    </div>
+    <div class="card">
+        <div class="card-top"><div class="title">🔥 Калории</div><div class="value"><span id="kcalVal">0</span> / <b id="kcalGoalTxt">2200</b> ккал</div></div>
+        <div class="progress-bg"><div class="progress-fill" id="kcalBar" style="background: var(--kcal);"></div></div>
+        <div class="controls">
+            <button class="btn-kcal" onclick="addKcal(200)">+200</button>
+            <button class="btn-kcal" onclick="addKcal(500)">+500</button>
+            <button class="btn-reset" onclick="resetKcal()">↺</button>
+        </div>
+        <div class="input-row">
+            <input type="number" id="customKcal" placeholder="Своё число ккал (напр. 350)">
+            <button class="btn-kcal" style="flex: 0.5;" onclick="addCustomKcal()">Добавить</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-top"><div class="title">⚖️ Вес <span class="diff-badge" id="weightDiff">норма</span></div><div class="value"><span id="weightVal">75.0</span> кг</div></div>
+        <div class="controls">
+            <button class="btn-weight" onclick="changeWeight(-0.2)">-0.2 кг</button>
+            <button class="btn-weight" onclick="changeWeight(-0.1)">-0.1</button>
+            <button class="btn-weight" onclick="changeWeight(0.1)">+0.1</button>
+            <button class="btn-weight" onclick="changeWeight(0.2)">+0.2 кг</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-top"><div class="title">💧 Вода</div><div class="value"><span id="waterVal">0</span> / <b id="waterGoalTxt">2000</b> мл</div></div>
+        <div class="progress-bg"><div class="progress-fill" id="waterBar" style="background: var(--water);"></div></div>
+        <div class="controls">
+            <button class="btn-water" onclick="addWater(250)">+250 мл</button>
+            <button class="btn-water" onclick="addWater(500)">+500 мл</button>
+            <button class="btn-reset" onclick="resetWater()">↺</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-top"><div class="title">🌙 Сон</div><div class="value"><span id="sleepVal">7.5</span> / <b id="sleepGoalTxt">8</b> ч</div></div>
+        <div class="progress-bg"><div class="progress-fill" id="sleepBar" style="background: var(--sleep);"></div></div>
+        <div class="controls">
+            <button class="btn-sleep" onclick="addSleep(-0.5)">-0.5 ч</button>
+            <button class="btn-sleep" onclick="addSleep(0.5)">+0.5 ч</button>
+            <button class="btn-sleep" onclick="setSleep(state.goals.sleep)">Норма</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-top"><div class="title">💪 Тренировка</div><div class="value"><span id="workCount">0</span> / <b id="workTotal">3</b></div></div>
+        <div class="workout-list" id="workoutList"></div>
+        <div class="input-row">
+            <input type="text" id="newExInput" placeholder="Новое упражнение (напр. Пресс 3×20)">
+            <button class="btn-work" style="flex: 0.35;" onclick="addExercise()">+</button>
+        </div>
+        <div class="timer-box">
+            <div class="timer-display" id="timerDisplay">⏱ 00:00</div>
+            <button class="btn-work" onclick="startRestTimer(60)">Отдых 60с</button>
+            <button class="btn-work" onclick="startRestTimer(90)">90с</button>
+            <button class="btn-reset" onclick="stopRestTimer()">■</button>
+        </div>
+    </div>
+    <div class="modal" id="settingsModal">
+        <div class="modal-box">
+            <div class="modal-title">⚙️ Твои цели</div>
+            <div class="field"><label>Норма калорий (ккал/день)</label><input type="number" id="setKcal"></div>
+            <div class="field"><label>Норма воды (мл/день)</label><input type="number" id="setWater"></div>
+            <div class="field"><label>Норма сна (часов)</label><input type="number" step="0.5" id="setSleep"></div>
+            <div class="field"><label>Стартовый вес (кг)</label><input type="number" step="0.1" id="setStartWeight"></div>
+            <div class="controls" style="margin-top: 16px;">
+                <button class="btn-reset" style="flex:1" onclick="closeSettings()">Отмена</button>
+                <button class="btn-water" style="flex:1" onclick="saveSettings()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+        const tips = [
+            "Выпивай 1 стакан воды сразу после пробуждения — это запускает обмен веществ и убирает утреннюю вялость.",
+            "Белок в каждом приёме пищи помогает дольше оставаться сытым и сохранять мышцы при похудении.",
+            "Убирай телефон за 30 минут до сна: синий свет экрана подавляет выработку мелатонина.",
+            "Если не хочется тренироваться — сделай хотя бы 1 подход. Обычно аппетит приходит во время разминки.",
+            "Взвешивайся утром натощак после туалета — это самый точный показатель без учёта еды и воды за день.",
+            "Замени сладкие напитки и соки на воду или чай без сахара — это сэкономит до 400 лишних ккал в день.",
+            "Прогулка 15–20 минут после плотного обеда снижает скачок сахара в крови и улучшает пищеварение.",
+            "Отдых между тяжёлыми подходами должен составлять 60–90 секунд, чтобы мышцы успели восстановить энергию."
+        ];
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        const defaultExercises = [
+            { name: "Отжимания — 3×15", done: false },
+            { name: "Приседания — 3×20", done: false },
+            { name: "Планка — 2 мин", done: false }
+        ];
+        let state = JSON.parse(localStorage.getItem('pulse_v2')) || {
+            date: new Date().toDateString(), streak: 1, water: 0, kcal: 0,
+            weight: 75.0, startWeight: 75.0, sleep: 7.5, tipIndex: 0,
+            exercises: defaultExercises,
+            goals: { kcal: 2200, water: 2000, sleep: 8 }
+        };
+        if (!state.goals) state.goals = { kcal: 2200, water: 2000, sleep: 8 };
+        if (state.date !== new Date().toDateString()) {
+            const activeYesterday = state.water >= (state.goals.water * 0.7) || state.kcal > 0 || state.exercises.some(e => e.done);
+            state.streak = activeYesterday ? state.streak + 1 : 1;
+            state.date = new Date().toDateString();
+            state.water = 0; state.kcal = 0;
+            state.tipIndex = (state.tipIndex + 1) % tips.length;
+            state.exercises.forEach(e => e.done = false);
+            save();
+        }
+        function save() { localStorage.setItem('pulse_v2', JSON.stringify(state)); render(); }
+        function nextTip() { state.tipIndex = (state.tipIndex + 1) % tips.length; save(); }
+        function addKcal(v) { state.kcal += v; save(); }
+        function resetKcal() { state.kcal = 0; save(); }
+        function addCustomKcal() {
+            const inp = document.getElementById('customKcal');
+            const val = parseInt(inp.value);
+            if (val > 0) { state.kcal += val; inp.value = ''; save(); }
+        }
+        function changeWeight(delta) { state.weight = Math.round((state.weight + delta) * 10) / 10; save(); }
+        function addWater(ml) { state.water = Math.min(state.water + ml, 6000); save(); }
+        function resetWater() { state.water = 0; save(); }
+        function addSleep(h) { state.sleep = Math.max(0, Math.min(state.sleep + h, 16)); save(); }
+        function setSleep(h) { state.sleep = h; save(); }
+        function toggleEx(idx) { state.exercises[idx].done = !state.exercises[idx].done; save(); }
+        function addExercise() {
+            const inp = document.getElementById('newExInput');
+            const name = inp.value.trim();
+            if (name) { state.exercises.push({ name: name, done: false }); inp.value = ''; save(); }
+        }
+        function deleteEx(idx) { state.exercises.splice(idx, 1); save(); }
+        function openSettings() {
+            document.getElementById('setKcal').value = state.goals.kcal;
+            document.getElementById('setWater').value = state.goals.water;
+            document.getElementById('setSleep').value = state.goals.sleep;
+            document.getElementById('setStartWeight').value = state.startWeight;
+            document.getElementById('settingsModal').classList.add('open');
+        }
+        function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+        function saveSettings() {
+            state.goals.kcal = parseInt(document.getElementById('setKcal').value) || 2200;
+            state.goals.water = parseInt(document.getElementById('setWater').value) || 2000;
+            state.goals.sleep = parseFloat(document.getElementById('setSleep').value) || 8;
+            const sw = parseFloat(document.getElementById('setStartWeight').value);
+            if (sw > 0) { state.startWeight = sw; if (state.weight === 75.0) state.weight = sw; }
+            closeSettings(); save();
+        }
+        let timerInterval = null, secondsLeft = 0;
+        function beep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.35);
+            } catch (e) {}
+        }
+        function startRestTimer(sec) {
+            stopRestTimer(); secondsLeft = sec; updateTimerUI();
+            timerInterval = setInterval(() => {
+                secondsLeft--; updateTimerUI();
+                if (secondsLeft <= 0) { stopRestTimer(); beep(); document.getElementById('timerDisplay').textContent = '✅ Готово!'; }
+            }, 1000);
+        }
+        function stopRestTimer() { clearInterval(timerInterval); timerInterval = null; document.getElementById('timerDisplay').textContent = '⏱ 00:00'; }
+        function updateTimerUI() {
+            const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+            const s = String(secondsLeft % 60).padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `⏱ ${m}:${s}`;
+        }
+        function render() {
+            document.getElementById('streakCount').textContent = state.streak;
+            document.getElementById('tipText').textContent = tips[state.tipIndex];
+            document.getElementById('kcalVal').textContent = state.kcal;
+            document.getElementById('kcalGoalTxt').textContent = state.goals.kcal;
+            document.getElementById('kcalBar').style.width = Math.min((state.kcal / state.goals.kcal) * 100, 100) + '%';
+            document.getElementById('weightVal').textContent = state.weight.toFixed(1);
+            const diff = Math.round((state.weight - state.startWeight) * 10) / 10;
+            const diffEl = document.getElementById('weightDiff');
+            diffEl.textContent = diff === 0 ? 'норма' : (diff > 0 ? '+' : '') + diff.toFixed(1) + ' кг';
+            document.getElementById('waterVal').textContent = state.water;
+            document.getElementById('waterGoalTxt').textContent = state.goals.water;
+            document.getElementById('waterBar').style.width = Math.min((state.water / state.goals.water) * 100, 100) + '%';
+            document.getElementById('sleepVal').textContent = state.sleep;
+            document.getElementById('sleepGoalTxt').textContent = state.goals.sleep;
+            document.getElementById('sleepBar').style.width = Math.min((state.sleep / state.goals.sleep) * 100, 100) + '%';
+            const list = document.getElementById('workoutList');
+            list.innerHTML = '';
+            let doneCount = 0;
+            state.exercises.forEach((ex, i) => {
+                if (ex.done) doneCount++;
+                const div = document.createElement('div');
+                div.className = 'ex-item' + (ex.done ? ' checked' : '');
+                div.innerHTML = `<div class="ex-left" onclick="toggleEx(${i})"><div class="check-circle">✓</div><span class="ex-name">${ex.name}</span></div><button class="btn-del" onclick="deleteEx(${i})">✕</button>`;
+                list.appendChild(div);
+            });
+            document.getElementById('workCount').textContent = doneCount;
+            document.getElementById('workTotal').textContent = state.exercises.length;
+        }
+        render();
+    </script>
+</body>
+</html>
